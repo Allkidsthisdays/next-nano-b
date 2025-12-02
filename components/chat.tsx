@@ -20,6 +20,7 @@ import {
 import { useArtifactSelector } from "@/hooks/use-artifact";
 import { useAutoResume } from "@/hooks/use-auto-resume";
 import { useChatVisibility } from "@/hooks/use-chat-visibility";
+import { DEFAULT_ENDPOINT, MODEL_ROUTING } from "@/lib/ai/models";
 import type { Vote } from "@/lib/db/schema";
 import { ChatSDKError } from "@/lib/errors";
 import type { Attachment, ChatMessage } from "@/lib/types";
@@ -32,6 +33,13 @@ import { MultimodalInput } from "./multimodal-input";
 import { getChatHistoryPaginationKey } from "./sidebar-history";
 import { toast } from "./toast";
 import type { VisibilityType } from "./visibility-selector";
+
+function createModelRoutedFetch(modelIdRef: React.RefObject<string | null>) {
+  return async (_url: string | URL | Request, init?: RequestInit) => {
+    const endpoint = MODEL_ROUTING[modelIdRef.current ?? ""] ?? DEFAULT_ENDPOINT;
+    return fetchWithErrorHandlers(endpoint, init);
+  };
+}
 
 export function Chat({
   id,
@@ -96,7 +104,7 @@ export function Chat({
     generateId: generateUUID,
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      fetch: fetchWithErrorHandlers,
+      fetch: createModelRoutedFetch(currentModelIdRef),
       prepareSendMessagesRequest(request) {
         return {
           body: {

@@ -18,4 +18,15 @@ export const chatModels: ChatModel[] = [
     description:
       "Uses advanced chain-of-thought reasoning for complex problems",
   },
+  {
+    id: "chat-model-image",
+    name: "Nano Banana",
+    description: "Image generation model from Google",
+  },
 ];
+
+export const MODEL_ROUTING: Record<string, string> = {
+  "chat-model-image": "/api/chat/image",
+};
+
+export const DEFAULT_ENDPOINT = "/api/chat";
